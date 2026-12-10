@@ -89,7 +89,8 @@ img { display: block; max-width: 100%; }
 .cat-head .meta { color: var(--muted); }
 .cards { display: grid; gap: 28px; grid-template-columns: repeat(2, 1fr); }
 .cards.vertical { grid-template-columns: repeat(3, 1fr); }
-.card { cursor: pointer; }
+.card { cursor: pointer; display: block; }
+.edit-toggle[hidden] { display: none; }
 .thumb { position: relative; aspect-ratio: 16/9; border: 1px solid var(--line-strong); overflow: hidden; background: #151515; }
 .vertical .thumb { aspect-ratio: 9/16; }
 .thumb img, .thumb video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s, filter .4s; filter: grayscale(.25); }

@@ -67,10 +67,13 @@
           : (p && p.kind === "file") ? '<video src="' + esc(p.file) + '#t=0.5" muted preload="metadata" playsinline></video>'
           : '<div class="noise"></div>' + (p ? "" : '<span class="mono empty-note">Add video in ✎ Edit</span>');
         var idx = site.videos.indexOf(v);
-        cats += '<article class="card" data-idx="' + idx + '" tabindex="0"><div class="thumb">' + media +
+        // Hosts that block embedded players (window.LINK_OUT) open YouTube/Drive/Instagram videos in a new tab instead.
+        var out = window.LINK_OUT && p && p.kind !== "file";
+        cats += (out ? '<a class="card" href="' + esc(v.src) + '" target="_blank" rel="noopener"' : '<article class="card" tabindex="0"') + ' data-idx="' + idx + '"><div class="thumb">' + media +
           '<span class="corners"><i></i><i></i><i></i><i></i></span><span class="mono tag">' + code + '</span><span class="mono tag tag-r">' + esc(c.ratio) +
           '</span><span class="play">▶</span></div><div class="card-info"><div><h3>' + esc(v.title) + "</h3><p>" + esc(v.subtitle) +
-          '</p></div><span class="arrow">↗</span></div></article>';
+          (out ? " · Opens on " + (p.kind === "youtube" ? "YouTube" : p.kind === "drive" ? "Drive" : p.kind === "instagram" ? "Instagram" : "Vimeo") : "") +
+          '</p></div><span class="arrow">↗</span></div>' + (out ? "</a>" : "</article>");
       });
       cats += "</div></div>";
     });
@@ -96,8 +99,11 @@
     document.body.style.overflow = "hidden";
   }
   function closeModal() { $("modal").hidden = true; $("modalInner").innerHTML = ""; document.body.style.overflow = ""; }
-  $("categories").addEventListener("click", function (e) { var c = e.target.closest(".card"); if (c) openCard(c); });
-  $("categories").addEventListener("keydown", function (e) { var c = e.target.closest(".card"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openCard(c); } });
+  $("categories").addEventListener("click", function (e) { var c = e.target.closest(".card"); if (c && c.tagName !== "A") openCard(c); });
+  $("categories").addEventListener("keydown", function (e) { var c = e.target.closest(".card"); if (c && c.tagName !== "A" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openCard(c); } });
+  // Edit panel only on your own computer (or add #edit to the address).
+  var onMyComputer = location.protocol === "file:" || /^(localhost|127.0.0.1)$/.test(location.hostname);
+  if (window.LINK_OUT || window.PUBLIC_SITE || (!onMyComputer && location.hash !== "#edit")) $("editToggle").hidden = true;
   $("modalClose").addEventListener("click", closeModal);
   $("modal").addEventListener("click", function (e) { if (e.target === $("modal")) closeModal(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeModal(); $("admin").hidden = true; } });
